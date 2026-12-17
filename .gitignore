@@ -29,3 +29,6 @@ dist/
 !.env.example
 *.pem
 *.key
+
+# Other files and folders
+HemoRelay.docx
