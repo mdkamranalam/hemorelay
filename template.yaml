@@ -1,0 +1,255 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  HemoRelay - Inter-Blood-Bank Inventory Matching, Expiry-First Rescue & Atomic Transfer Platform
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures:
+      - arm64
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref HemoRelayTable
+        AUDIT_BUCKET_NAME: !Ref HemoRelayAuditBucket
+        EXPIRY_SNS_TOPIC_ARN: !Ref HemoRelayExpiryTopic
+        LEASE_DURATION_SECONDS: "900"
+        CLINICAL_BUFFER_SECONDS: "7200"
+
+Resources:
+  HemoRelayTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: HemoRelayTable
+      BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification:
+        AttributeName: ttlEpoch
+        Enabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+        - AttributeName: GSI2PK
+          AttributeType: S
+        - AttributeName: GSI2SK
+          AttributeType: S
+        - AttributeName: GSI3PK
+          AttributeType: S
+          # Status partition for Watchdog
+        - AttributeName: GSI3SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI2
+          KeySchema:
+            - AttributeName: GSI2PK
+              KeyType: HASH
+            - AttributeName: GSI2SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI3
+          KeySchema:
+            - AttributeName: GSI3PK
+              KeyType: HASH
+            - AttributeName: GSI3SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  HemoRelayAuditBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub hemorelay-audit-${AWS::AccountId}-${AWS::Region}
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  HemoRelayExpiryTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: HemoRelayExpiryTopic
+
+  HemoRelayUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: HemoRelayBankPool
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: bankId
+          AttributeDataType: String
+          Mutable: true
+        - Name: city
+          AttributeDataType: String
+          Mutable: true
+        - Name: licenseNo
+          AttributeDataType: String
+          Mutable: true
+
+  HemoRelayUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: HemoRelayWebClient
+      UserPoolId: !Ref HemoRelayUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_SRP_AUTH
+
+  HemoRelayHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: v1
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+          - Idempotency-Key
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            IdentitySource: "$request.header.Authorization"
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${HemoRelayUserPool}"
+              audience:
+                - !Ref HemoRelayUserPoolClient
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: api.main.handler
+      Policies:
+        - Statement:
+            - Sid: DynamoDBTableAndIndexes
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:Query
+                - dynamodb:BatchGetItem
+              Resource:
+                - !GetAtt HemoRelayTable.Arn
+                - !Sub "${HemoRelayTable.Arn}/index/*"
+            - Sid: S3AuditBucketAccess
+              Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource:
+                - !Sub "${HemoRelayAuditBucket.Arn}/*"
+            - Sid: SNSTriggerDemoWatchdog
+              Effect: Allow
+              Action:
+                - sns:Publish
+              Resource:
+                - !Ref HemoRelayExpiryTopic
+      Events:
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HemoRelayHttpApi
+            Path: /health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        ApiCatchAll:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HemoRelayHttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  WatchdogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: watchdog.handler.lambda_handler
+      Policies:
+        - Statement:
+            - Sid: DynamoDBGSI3AndUpdate
+              Effect: Allow
+              Action:
+                - dynamodb:Query
+                - dynamodb:UpdateItem
+              Resource:
+                - !GetAtt HemoRelayTable.Arn
+                - !Sub "${HemoRelayTable.Arn}/index/GSI3"
+            - Sid: SNSExpiryAlerts
+              Effect: Allow
+              Action:
+                - sns:Publish
+              Resource:
+                - !Ref HemoRelayExpiryTopic
+      Events:
+        ExpirySweepSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(15 minutes)
+            Description: Reclaim lapsed 15-minute leases and broadcast <12h expiry alerts
+
+Outputs:
+  ApiEndpoint:
+    Description: HTTP API Gateway endpoint URL
+    Value: !Sub "https://${HemoRelayHttpApi}.execute-api.${AWS::Region}.amazonaws.com/v1"
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref HemoRelayUserPool
+  UserPoolClientId:
+    Description: Cognito App Client ID
+    Value: !Ref HemoRelayUserPoolClient
+  TableName:
+    Description: DynamoDB Table Name
+    Value: !Ref HemoRelayTable
+  AuditBucketName:
+    Description: S3 Audit Bucket Name
+    Value: !Ref HemoRelayAuditBucket
+  ExpiryTopicArn:
+    Description: SNS Topic ARN for <12h expiry alerts
+    Value: !Ref HemoRelayExpiryTopic

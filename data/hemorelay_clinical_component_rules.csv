@@ -1,0 +1,7 @@
+component_code,component_name,shelf_life_hours,storage_temp_min_c,storage_temp_max_c,transport_temp_min_c,transport_temp_max_c,requires_agitation,escalation_tier_1_hours,escalation_tier_2_hours,escalation_tier_3_hours,standard_source
+RDP,Random Donor Platelets (Platelet Concentrate),120,20.0,24.0,20.0,24.0,True,24,12,6,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
+SDP,Single Donor Platelets (Apheresis Platelets),120,20.0,24.0,20.0,24.0,True,24,12,6,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
+PRBC_CPDA1,Packed Red Blood Cells (CPDA-1 Preservative),840,2.0,6.0,2.0,10.0,False,72,24,12,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
+PRBC_SAGM,Packed Red Blood Cells (SAGM Additive),1008,2.0,6.0,2.0,10.0,False,72,24,12,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
+FFP_FROZEN,Fresh Frozen Plasma (Frozen),8760,-40.0,-30.0,-30.0,-18.0,False,720,168,48,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
+FFP_THAWED,Fresh Frozen Plasma (Post-Thaw),24,1.0,6.0,1.0,6.0,False,12,6,3,WHO Collaborating Centre / NBTC India / ISBT Cold-Chain Guidelines
