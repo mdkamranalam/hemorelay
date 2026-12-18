@@ -53,4 +53,4 @@ def trigger_watchdog(_bank: BankIdentity = Depends(get_current_bank)):
     return run_watchdog_sweep()
 
 
-handler = Mangum(app, lifespan="off") if Mangum else None
+handler = Mangum(app, lifespan="off", api_gateway_base_path="/v1") if Mangum else None
