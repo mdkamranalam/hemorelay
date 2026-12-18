@@ -1,3 +1,343 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #d7b7af 0%, #e7cfc8 50%, #d4b2aa 100%);
+    min-height: 100vh;
+    color: #1c1c1c;
+  }
+}
+
+.hemo-canvas {
+  background: radial-gradient(circle at 50% 42%, #fbfaf7 0%, #f2efeb 62%, #eae5df 100%);
+}
+
+/* Liquid flow illusion inside blood bags/bottles */
+@keyframes liquidWave {
+  0% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(-18px) translateY(1.5px);
+  }
+  100% {
+    transform: translateX(0px) translateY(0px);
+  }
+}
+
+@keyframes liquidWaveReverse {
+  0% {
+    transform: translateX(-14px) translateY(1px);
+  }
+  50% {
+    transform: translateX(4px) translateY(-1px);
+  }
+  100% {
+    transform: translateX(-14px) translateY(1px);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(18px) translateX(0px) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-76px) translateX(4px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Seamless endless vertical stream for Phase 2 (upward) and Phase 3 (downward) */
+@keyframes streamScrollUp {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-380px);
+  }
+}
+
+@keyframes streamScrollDown {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(540px);
+  }
+}
+
+@keyframes cellWobble {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(4px, -5px) rotate(10deg);
+  }
+}
+
+@keyframes ecgPulse {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes phaseFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes zoomBagRise {
+  0% {
+    opacity: 0;
+    transform: translateY(55px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-liquid-wave {
+  animation: liquidWave 3.6s ease-in-out infinite;
+}
+
+.animate-liquid-wave-rev {
+  animation: liquidWaveReverse 4.8s ease-in-out infinite;
+}
+
+.animate-bubble-rise {
+  animation: bubbleRise var(--bub-dur, 4.2s) ease-in-out infinite;
+  animation-delay: var(--bub-delay, 0s);
+}
+
+.animate-stream-up {
+  animation: streamScrollUp 7.5s linear infinite;
+}
+
+.animate-stream-up-slow {
+  animation: streamScrollUp 11s linear infinite;
+}
+
+.animate-stream-down {
+  animation: streamScrollDown 8.5s linear infinite;
+}
+
+.animate-stream-down-slow {
+  animation: streamScrollDown 12.5s linear infinite;
+}
+
+.animate-cell-wobble {
+  animation: cellWobble 4.5s ease-in-out infinite;
+}
+
+.animate-ecg {
+  stroke-dasharray: 260;
+  animation: ecgPulse 3.2s linear infinite;
+}
+
+.animate-phase-in {
+  animation: phaseFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-zoom-bag {
+  animation: zoomBagRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Mira-inspired gentle organic backdrop rings & fine-line illustration motion */
+@keyframes organicRingSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes organicRingSpinReverse {
+  0% {
+    transform: rotate(360deg) scale(1.02);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.98);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.02);
+  }
+}
+
+@keyframes lineArtSway {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.4deg);
+  }
+}
+
+@keyframes lineArtFloat {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-6px) translateX(3px);
+  }
+}
+
+@keyframes sparklePulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.animate-ring-slow {
+  animation: organicRingSpin 38s linear infinite;
+}
+
+.animate-ring-slow-rev {
+  animation: organicRingSpinReverse 46s linear infinite;
+}
+
+.animate-line-sway {
+  animation: lineArtSway 5.6s ease-in-out infinite;
+}
+
+.animate-line-float {
+  animation: lineArtFloat 6.4s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparklePulse 3.2s ease-in-out infinite;
+}
+
+/* Doctors & Scientists character breathing & trim-path vine draw (Dribbble 15435197) */
+@keyframes charBreathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vineTrimDraw {
+  0%,
+  10% {
+    stroke-dashoffset: 180;
+    opacity: 0.2;
+  }
+  35%,
+  65% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: 180;
+    opacity: 0.2;
+  }
+}
+
+@keyframes leafPop {
+  0%,
+  18% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  40%,
+  65% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.animate-char-breathe {
+  animation: charBreathe 4.8s ease-in-out infinite;
+}
+
+.animate-char-breathe-alt {
+  animation: charBreathe 5.4s ease-in-out infinite;
+  animation-delay: -1.8s;
+}
+
+.animate-vine-draw {
+  stroke-dasharray: 180;
+  animation: vineTrimDraw 6.8s ease-in-out infinite;
+}
+
+.animate-leaf-pop {
+  animation: leafPop 6.8s ease-in-out infinite;
+}
+
+@keyframes bagFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-bag-float {
+  animation: bagFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes ambientFlowUp {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-280px);
+  }
+}
+
+.animate-ambient-flow {
+  animation: ambientFlowUp 9s linear infinite;
+}
+
+.animate-ambient-flow-slow {
+  animation: ambientFlowUp 14s linear infinite;
+}
+
+

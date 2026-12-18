@@ -37,29 +37,64 @@ async function request<T>(path: string, token: string, init: RequestInit = {}): 
 }
 
 export const api = {
-  getMyBank: (token: string) => request<{ bank: Record<string, unknown>; kpis: Record<string, number> }>("/banks/me", token),
+  getMyBank: (token: string) =>
+    request<{
+      bank: Record<string, unknown>;
+      kpis: { availableCount: number; critical12hCount: number; reservedCount: number; rescuedCount: number };
+    }>("/banks/me", token),
   getMyInventory: (token: string) => request<{ units: Record<string, unknown>[] }>("/inventory/my-bank", token),
   registerUnit: (token: string, body: Record<string, unknown>) =>
     request("/inventory/units", token, { method: "POST", body: JSON.stringify(body) }),
   searchMatch: (
     token: string,
-    body: { component: ComponentCode; bloodGroup: BloodGroup; unitsNeeded: number; maxTransitMinutes: number; includeCompatible: boolean },
-  ) => request<{ evaluatedCount: number; rejectedUnsafeExpiry: number; candidates: MatchCandidate[] }>("/match/search", token, {
-    method: "POST",
-    body: JSON.stringify(body),
-  }),
+    body: {
+      component: ComponentCode;
+      bloodGroup: BloodGroup;
+      unitsNeeded: number;
+      maxTransitMinutes: number;
+      includeCompatible: boolean;
+    },
+  ) =>
+    request<{ evaluatedCount: number; rejectedUnsafeExpiry: number; candidates: MatchCandidate[] }>(
+      "/match/search",
+      token,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
   claimUnits: (token: string, units: { unitId: string; version: number }[], reason: string) =>
     request("/transfers/claim", token, {
       method: "POST",
       headers: { "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ units, reason }),
     }),
-  getMyTransfers: (token: string) => request<{ incoming: Record<string, unknown>[]; outgoing: Record<string, unknown>[] }>("/transfers/my-bank", token),
+  getMyTransfers: (token: string) =>
+    request<{ incoming: Record<string, unknown>[]; outgoing: Record<string, unknown>[] }>(
+      "/transfers/my-bank",
+      token,
+    ),
   dispatchTransfer: (token: string, transferId: string, dispatchTempC: number) =>
-    request(`/transfers/${transferId}/dispatch`, token, { method: "POST", body: JSON.stringify({ dispatchTempC }) }),
+    request(`/transfers/${transferId}/dispatch`, token, {
+      method: "POST",
+      body: JSON.stringify({ dispatchTempC }),
+    }),
   receiveTransfer: (token: string, transferId: string, arrivalTempC: number) =>
-    request(`/transfers/${transferId}/receive`, token, { method: "POST", body: JSON.stringify({ arrivalTempC }) }),
+    request(`/transfers/${transferId}/receive`, token, {
+      method: "POST",
+      body: JSON.stringify({ arrivalTempC }),
+    }),
+  cancelTransfer: (token: string, transferId: string) =>
+    request<{ transferId: string; status: string }>(`/transfers/${transferId}/cancel`, token, {
+      method: "POST",
+    }),
   getReceiptUrl: (token: string, transferId: string) =>
-    request<{ presignedUrl: string; integritySha256: string }>(`/transfers/${transferId}/receipt`, token),
+    request<{
+      transferId: string;
+      auditS3Key: string;
+      integritySha256: string;
+      presignedUrl: string;
+      expiresInSeconds: number;
+    }>(`/transfers/${transferId}/receipt`, token),
   triggerWatchdog: (token: string) => request("/demo/trigger-watchdog", token, { method: "POST" }),
 };
