@@ -31,6 +31,12 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Dev-Bank-Id", "X-Dev-City"],
 )
 
+@app.middleware("http")
+async def strip_v1_stage_prefix(request, call_next):
+    if request.scope["path"].startswith("/v1"):
+        request.scope["path"] = request.scope["path"][3:] or "/"
+    return await call_next(request)
+
 app.include_router(inventory.router)
 app.include_router(match.router)
 app.include_router(transfers.router)
