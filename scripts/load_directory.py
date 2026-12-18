@@ -42,10 +42,46 @@ def load_banks_to_dynamodb(csv_path: Path, table_name: str, region: str) -> int:
     return count
 
 
+def create_demo_cognito_users(user_pool_id: str, region: str, password: str = "HemoRelay@2026") -> int:
+    """Create 3 verified demo blood-bank operator accounts in Cognito."""
+    cognito = boto3.client("cognito-idp", region_name=region)
+    demo_users = [
+        ("sassoon@hemorelay.in", "bank_sassoon_pune", "Pune", "MH-SBTC-102"),
+        ("jankalyan@hemorelay.in", "bank_jankalyan_pune", "Pune", "MH-SBTC-101"),
+        ("kem@hemorelay.in", "bank_kem_parel_mumbai", "Mumbai", "MH-SBTC-104"),
+    ]
+    created = 0
+    for email, bank_id, city, license_no in demo_users:
+        try:
+            cognito.admin_create_user(
+                UserPoolId=user_pool_id,
+                Username=email,
+                UserAttributes=[
+                    {"Name": "email", "Value": email},
+                    {"Name": "email_verified", "Value": "true"},
+                    {"Name": "custom:bankId", "Value": bank_id},
+                    {"Name": "custom:city", "Value": city},
+                    {"Name": "custom:licenseNo", "Value": license_no},
+                ],
+                MessageAction="SUPPRESS",
+            )
+            cognito.admin_set_user_password(
+                UserPoolId=user_pool_id,
+                Username=email,
+                Password=password,
+                Permanent=True,
+            )
+            created += 1
+        except cognito.exceptions.UsernameExistsException:
+            pass
+    return created
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Seed HemoRelay blood bank directory into DynamoDB.")
     parser.add_argument("--table-name", default="HemoRelayTable")
     parser.add_argument("--region", default="ap-south-1")
+    parser.add_argument("--user-pool-id", default="", help="Optional Cognito User Pool ID to create 3 demo users.")
     parser.add_argument(
         "--csv",
         default=str(Path(__file__).resolve().parents[1] / "data" / "hemorelay_blood_banks_real.csv"),
@@ -54,6 +90,10 @@ def main() -> None:
 
     loaded = load_banks_to_dynamodb(Path(args.csv), args.table_name, args.region)
     print(f"Loaded {loaded} blood banks into {args.table_name} ({args.region}).")
+
+    if args.user_pool_id:
+        users = create_demo_cognito_users(args.user_pool_id, args.region)
+        print(f"Provisioned {users} Cognito demo accounts (password: HemoRelay@2026).")
 
 
 if __name__ == "__main__":

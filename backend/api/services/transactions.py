@@ -235,6 +235,16 @@ def claim_units_atomic(
         return {"transfer": transfer_item, "idempotentReplay": False}
     except ClientError as exc:
         error_code = exc.response.get("Error", {}).get("Code", "")
+        if error_code == "IdempotentParameterMismatchException":
+            existing_idemp = table.get_item(Key={"PK": idemp_pk(idempotency_key), "SK": "LOCK"}).get("Item")
+            if existing_idemp:
+                existing_tr = table.get_item(
+                    Key={"PK": transfer_pk(existing_idemp["transferId"]), "SK": "METADATA"}
+                ).get("Item")
+                if existing_tr:
+                    return {"transfer": existing_tr, "idempotentReplay": True}
+            raise
+
         if error_code != "TransactionCanceledException":
             raise
 

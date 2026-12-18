@@ -31,6 +31,12 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Dev-Bank-Id", "X-Dev-City"],
 )
 
+@app.middleware("http")
+async def strip_v1_stage_prefix(request, call_next):
+    if request.scope["path"].startswith("/v1"):
+        request.scope["path"] = request.scope["path"][3:] or "/"
+    return await call_next(request)
+
 app.include_router(inventory.router)
 app.include_router(match.router)
 app.include_router(transfers.router)
@@ -53,4 +59,4 @@ def trigger_watchdog(_bank: BankIdentity = Depends(get_current_bank)):
     return run_watchdog_sweep()
 
 
-handler = Mangum(app, lifespan="off") if Mangum else None
+handler = Mangum(app, lifespan="off", api_gateway_base_path="/v1") if Mangum else None
