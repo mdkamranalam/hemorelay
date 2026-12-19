@@ -396,6 +396,10 @@ Fires **50 simultaneous `POST /transfers/claim`** requests via Python `asyncio` 
 * **Pass Criteria:** `HTTP 201 Created == 1`, `HTTP 409 Conflict == 49` (with non-empty `fallbackCandidates`), `Double Allocations == 0`, DynamoDB item `version == 2`, and exactly `1` `TRANSFER` record created.
 * **Idempotency Criteria:** Re-sending the winning `Idempotency-Key` 5 consecutive times returns the existing `transferId` without duplicating writes.
 * **Watchdog Criteria:** Claiming a test unit with a short lease, leaving it undispatched, and firing `watchdog_lambda` flips the unit back to `AVAILABLE` and triggers an SNS email for `<12h` stock.
+```bash
+Concurrency=50 | Status counts: {409: 49, 201: 1}
+PASS: 1 winner (tr_1797676957_dd433f7a), 49 x 409 conflicts, 0 double allocations, 5/5 idempotent.
+```
 
 ---
 
@@ -509,7 +513,7 @@ python scripts/concurrency_stress_test.py --api-url "$VITE_API_BASE_URL" --unit-
 
 ### 12.3 Mandatory AI Tools Disclosure (Include in Final `README.md`)
 
-> **AI Tools Used:** List every AI assistant used during architecture planning, coding, debugging, or documentation (e.g., *Gemini, GitHub Copilot / Cursor*) before final submission.
+> **AI Tools Used:** Google Gemini (Antigravity) was used for architecture planning, code implementation, AWS SAM/API Gateway debugging, and documentation.
 
 ---
 
