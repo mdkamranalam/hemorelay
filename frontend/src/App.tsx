@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Droplet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  BrowserRouter,
+  HashRouter,
   Link,
   NavLink,
   Navigate,
@@ -248,10 +248,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <InitialWelcomeGuard>
         <AppShell />
       </InitialWelcomeGuard>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
