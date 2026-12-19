@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import DoctorsScientistsIllustration from "../components/DoctorsScientistsIllustration";
 
@@ -11,7 +11,7 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="relative flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-10 min-h-[500px] py-4 select-none animate-phase-in">
+    <div className="relative flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-10 py-6 sm:py-10 select-none animate-phase-in">
       {/* Left Side: Animated Doctors & Scientists Illustration */}
       <div className="md:col-span-6 flex items-center justify-center">
         <DoctorsScientistsIllustration />
@@ -43,15 +43,6 @@ export default function WelcomePage() {
           >
             Open Shortage Matcher
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.14em] text-ink-400 hover:text-ink-900 transition-colors duration-300 cursor-pointer"
-          >
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-            Scroll or click to enter
           </button>
         </div>
       </div>
