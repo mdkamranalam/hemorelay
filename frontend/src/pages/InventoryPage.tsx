@@ -174,7 +174,7 @@ export default function InventoryPage() {
       )}
 
       {watchdogMsg && (
-        <pre className="text-xs font-mono bg-ink-900 text-emerald-300 p-4 rounded-2xl overflow-x-auto shadow-card">
+        <pre className="text-xs font-mono bg-ink-900 text-emerald-300 p-4 rounded-2xl overflow-x-auto shadow-card animate-phase-in">
           {watchdogMsg}
         </pre>
       )}
@@ -202,24 +202,38 @@ export default function InventoryPage() {
                   </td>
                 </tr>
               ) : (
-                units.map((u) => {
+                units.map((u, idx) => {
                   const comp = String(u.component || "");
                   const hrs = Number(u.hoursRemaining ?? 0);
                   return (
-                    <tr key={String(u.unitId)} className="hover:bg-white/70 transition-colors">
+                    <tr
+                      key={String(u.unitId)}
+                      style={{ animationDelay: `${Math.min(idx * 45, 250)}ms` }}
+                      className="hover:bg-white/80 transition-colors duration-200 animate-row-in"
+                    >
                       <td className="py-3 px-4 font-mono text-sm text-ink-900">{String(u.unitId)}</td>
                       <td className="py-3 px-4 text-sm font-medium text-ink-700">{comp}</td>
                       <td className="py-3 px-4 font-semibold text-sm text-ink-900">{String(u.bloodGroup)}</td>
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-sm font-semibold ${expiryBadgeClass(
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-sm font-semibold ${expiryBadgeClass(
                             hrs
                           )}`}
                         >
+                          {hrs < 12 && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-crimson-600 animate-pulse" />
+                          )}
                           {hrs}h
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-ink-700">{String(u.status)}</td>
+                      <td className="py-3 px-4 font-mono text-xs text-ink-700">
+                        <span className="inline-flex items-center gap-1.5">
+                          {String(u.status) === "AVAILABLE" && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          )}
+                          {String(u.status)}
+                        </span>
+                      </td>
                     </tr>
                   );
                 })

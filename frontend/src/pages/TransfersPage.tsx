@@ -187,7 +187,7 @@ export default function TransfersPage() {
             return (
               <div
                 key={id}
-                className="bg-white border border-[#E5DFD7] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="bg-white border border-[#E5DFD7] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm animate-phase-in"
               >
                 <div className="space-y-1">
                   <div className="font-mono text-xs text-ink-400">{id}</div>
@@ -199,7 +199,8 @@ export default function TransfersPage() {
                       {status}
                     </span>
                     {leaseTimer && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-mono text-amber-800">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-mono text-amber-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                         Lease: {leaseTimer}
                       </span>
                     )}
@@ -259,7 +260,7 @@ export default function TransfersPage() {
         <div className="fixed inset-0 z-50 bg-ink-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={submitTempModal}
-            className="w-full max-w-md bg-[#FAF8F5] border border-[#E2DBD2] rounded-3xl p-6 shadow-soft space-y-4"
+            className="w-full max-w-md bg-[#FAF8F5] border border-[#E2DBD2] rounded-3xl p-6 shadow-soft space-y-4 animate-zoom-bag"
           >
             <div className="flex items-start justify-between">
               <div>

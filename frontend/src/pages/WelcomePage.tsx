@@ -13,7 +13,7 @@ export default function WelcomePage() {
   return (
     <div className="relative flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-10 py-6 sm:py-10 select-none animate-phase-in">
       {/* Left Side: Animated Doctors & Scientists Illustration */}
-      <div className="md:col-span-6 flex items-center justify-center">
+      <div className="md:col-span-6 flex items-center justify-center animate-float-gentle">
         <DoctorsScientistsIllustration />
       </div>
 
@@ -39,10 +39,10 @@ export default function WelcomePage() {
           <button
             type="button"
             onClick={goNext}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-medium tracking-wide shadow-sm transition-all duration-300 hover:-translate-y-0.5"
+            className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-medium tracking-wide shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
           >
             Open Shortage Matcher
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </div>
       </div>
