@@ -291,7 +291,7 @@ export default function MatchPage() {
             Select component and recipient blood group, then click <strong>Search FEFO Matches</strong> to rank viable units.
           </div>
         ) : (
-          candidates.map((c) => {
+          candidates.map((c, idx) => {
             const expiryPct = Math.round((c.scoreBreakdown?.expiry ?? 0) * 100);
             const transitPct = Math.round((c.scoreBreakdown?.transit ?? 0) * 100);
             const compatPct = Math.round((c.scoreBreakdown?.compat ?? 0) * 100);
@@ -300,10 +300,11 @@ export default function MatchPage() {
             return (
               <div
                 key={c.unitId}
-                className="bg-surface/95 border border-[#E5DFD7] rounded-2xl p-4 sm:p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
+                style={{ animationDelay: `${Math.min(idx * 60, 300)}ms` }}
+                className="bg-surface/95 border border-[#E5DFD7] rounded-2xl p-4 sm:p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft animate-phase-in"
               >
                 <div className="flex items-start gap-4 min-w-0 flex-1">
-                  <BloodBagSvg component={c.component} bloodGroup={c.bloodGroup} className="w-12 h-18 shrink-0" animateFlow={false} />
+                  <BloodBagSvg component={c.component} bloodGroup={c.bloodGroup} className="w-12 h-18 shrink-0" animateFlow={true} />
 
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -333,7 +334,7 @@ export default function MatchPage() {
                           <span>{expiryPct}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[#E5DFD7] overflow-hidden">
-                          <div className="h-full bg-crimson-600 rounded-full" style={{ width: `${expiryPct}%` }} />
+                          <div className="h-full bg-crimson-600 rounded-full animate-bar-grow transition-all duration-500" style={{ width: `${expiryPct}%` }} />
                         </div>
                       </div>
                       <div>
@@ -342,7 +343,7 @@ export default function MatchPage() {
                           <span>{transitPct}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[#E5DFD7] overflow-hidden">
-                          <div className="h-full bg-ink-900 rounded-full" style={{ width: `${transitPct}%` }} />
+                          <div className="h-full bg-ink-900 rounded-full animate-bar-grow transition-all duration-500" style={{ width: `${transitPct}%` }} />
                         </div>
                       </div>
                       <div>
@@ -351,7 +352,7 @@ export default function MatchPage() {
                           <span>{compatPct}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[#E5DFD7] overflow-hidden">
-                          <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${compatPct}%` }} />
+                          <div className="h-full bg-emerald-600 rounded-full animate-bar-grow transition-all duration-500" style={{ width: `${compatPct}%` }} />
                         </div>
                       </div>
                     </div>
@@ -373,7 +374,7 @@ export default function MatchPage() {
                   <button
                     type="button"
                     onClick={() => handleClaim(c)}
-                    className="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-semibold tracking-wide transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 shadow-sm"
                   >
                     1-Click Claim
                   </button>

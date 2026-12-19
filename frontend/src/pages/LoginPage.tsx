@@ -108,14 +108,15 @@ export default function LoginPage() {
             Quick-Fill Demo Blood Banks
           </div>
           <div className="grid sm:grid-cols-3 gap-2.5">
-            {DEMO_BANKS.map((bank) => {
+            {DEMO_BANKS.map((bank, idx) => {
               const active = bank.bankId === bankId;
               return (
                 <button
                   key={bank.bankId}
                   type="button"
                   onClick={() => handleQuickFill(bank)}
-                  className={`text-left rounded-2xl border p-3 transition-all ${
+                  style={{ animationDelay: `${idx * 60}ms` }}
+                  className={`text-left rounded-2xl border p-3 transition-all duration-200 hover:-translate-y-0.5 animate-phase-in ${
                     active
                       ? "bg-white border-crimson-600 shadow-sm ring-1 ring-crimson-600/20"
                       : "bg-[#FAF8F5] border-[#E4DDD4] hover:bg-white"

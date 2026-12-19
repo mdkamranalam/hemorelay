@@ -1,5 +1,5 @@
 import { Droplet, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   HashRouter,
   Link,
@@ -51,19 +51,60 @@ function AppShell() {
   const { bankName, logout } = useAppStore();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const bgLayerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    let rafId = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !bgLayerRef.current) return;
+      const x = e.clientX;
+      const y = e.clientY;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        if (!bgLayerRef.current) return;
+        bgLayerRef.current.style.setProperty("--mx", `${x}px`);
+        bgLayerRef.current.style.setProperty("--my", `${y}px`);
+      });
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen p-3 sm:p-6 md:p-10 flex flex-col">
-      <div className="hemo-canvas flex-1 w-full rounded-[24px] border border-white/75 shadow-soft flex flex-col overflow-hidden">
+    <div className="relative min-h-screen p-3 sm:p-6 md:p-10 flex flex-col overflow-x-hidden">
+      {/* Subtle ambient glow orbs + mouse-tracking spotlight on the outer pink frame */}
+      <div
+        ref={bgLayerRef}
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute inset-0 transition-opacity duration-300"
+          style={{
+            background:
+              "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.36), rgba(194, 31, 36, 0.08) 42%, transparent 72%)",
+          }}
+        />
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/25 blur-3xl animate-float-gentle" />
+        <div
+          className="absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-crimson-600/10 blur-3xl animate-float-gentle"
+          style={{ animationDelay: "3s" }}
+        />
+      </div>
+
+      <div className="relative z-10 hemo-canvas flex-1 w-full rounded-[24px] border border-white/75 shadow-soft flex flex-col overflow-hidden animate-phase-in">
         {/* Minimalist Responsive Top Bar */}
       <header className="w-full border-b border-[#E6E0D8]/60">
         <div className="px-4 sm:px-6 lg:px-9 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="w-7 h-7 rounded-lg bg-ink-900 text-white flex items-center justify-center group-hover:bg-crimson-600 transition-colors">
+            <span className="w-7 h-7 rounded-lg bg-ink-900 text-white flex items-center justify-center group-hover:bg-crimson-600 group-hover:scale-105 transition-all duration-300">
               <Droplet className="w-3.5 h-3.5 fill-current" />
             </span>
             <span className="font-semibold tracking-tight text-ink-900 text-[15px]">
@@ -121,7 +162,7 @@ function AppShell() {
 
         {/* Mobile / Tablet Collapsible Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E6E0D8]/60 px-4 sm:px-6 py-3 space-y-2 bg-[#F5F2EE]/80">
+          <div className="lg:hidden border-t border-[#E6E0D8]/60 px-4 sm:px-6 py-3 space-y-2 bg-[#F5F2EE]/80 animate-phase-in">
             {bankName && (
               <div className="md:hidden text-xs font-mono text-ink-500 pb-1 border-b border-[#E6E0D8]/60 truncate">
                 Active: {bankName}

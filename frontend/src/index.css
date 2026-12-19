@@ -9,9 +9,21 @@
 
   body {
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #d7b7af 0%, #e7cfc8 50%, #d4b2aa 100%);
+    background: linear-gradient(135deg, #d7b7af 0%, #e7cfc8 35%, #d4b2aa 70%, #e4c6be 100%);
+    background-size: 220% 220%;
+    animation: pinkAmbientShift 14s ease-in-out infinite;
     min-height: 100vh;
     color: #1c1c1c;
+  }
+}
+
+@keyframes pinkAmbientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
   }
 }
 
@@ -165,6 +177,50 @@
 
 .animate-zoom-bag {
   animation: zoomBagRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes barGrow {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@keyframes rowFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+.animate-bar-grow {
+  animation: barGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-row-in {
+  animation: rowFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Mira-inspired gentle organic backdrop rings & fine-line illustration motion */
