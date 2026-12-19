@@ -28,7 +28,6 @@ export default function LoginPage() {
   const [bankId, setBankId] = useState(DEMO_BANKS[0].bankId);
   const [email, setEmail] = useState(DEMO_BANKS[0].email);
   const [password, setPassword] = useState("HemoRelay@2026");
-  const [token, setToken] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const setSession = useAppStore((s) => s.setSession);
@@ -46,13 +45,6 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const selected = DEMO_BANKS.find((b) => b.email === email.trim() || b.bankId === bankId);
-
-      // If a manual JWT was pasted, use it directly
-      if (token.trim()) {
-        setSession(token.trim(), selected?.bankId || bankId, selected?.bankName || email.trim());
-        navigate("/match");
-        return;
-      }
 
       const region = import.meta.env.VITE_AWS_REGION || "ap-south-1";
       const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID;
@@ -102,7 +94,7 @@ export default function LoginPage() {
           Bank Sign-In
         </h1>
         <p className="mt-1.5 text-sm text-ink-500">
-          Sign in with Cognito credentials / Bearer JWT or quick-fill a pre-provisioned demo blood bank.
+          Sign in with Cognito credentials or quick-fill a pre-provisioned demo blood bank.
         </p>
       </div>
 
@@ -162,23 +154,11 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Cognito password (optional with JWT)"
+              placeholder="Cognito password"
               className="w-full bg-white border border-[#E2DBD2] focus:border-crimson-600 outline-none rounded-xl px-3.5 py-2 text-sm"
+              required
             />
           </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-500 mb-1.5">
-            Cognito Bearer ID Token (JWT)
-          </label>
-          <textarea
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            rows={2}
-            placeholder="Optional: paste Authorization Bearer JWT..."
-            className="w-full bg-white border border-[#E2DBD2] focus:border-crimson-600 outline-none rounded-xl px-3.5 py-2 text-sm font-mono"
-          />
         </div>
 
         {error && (
