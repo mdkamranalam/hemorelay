@@ -1,4 +1,4 @@
-import { Droplet } from "lucide-react";
+import { Droplet, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   HashRouter,
@@ -23,14 +23,6 @@ const NAV_ITEMS = [
   { to: "/inventory", label: "My Inventory", end: false },
   { to: "/transfers", label: "Transfers & Audit", end: false },
 ];
-
-const PAGE_LABELS: Record<string, string> = {
-  "/": "Welcome",
-  "/match": "Shortage Matcher",
-  "/inventory": "My Inventory",
-  "/transfers": "Transfers & Audit",
-  "/login": "Bank Sign-In",
-};
 
 let handledInitialBoot = false;
 
@@ -58,13 +50,18 @@ function InitialWelcomeGuard({ children }: { children: React.ReactNode }) {
 function AppShell() {
   const { bankName, logout } = useAppStore();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   return (
     <div className="hemo-canvas min-h-screen w-full flex flex-col">
       {/* Full-Width Responsive Top Bar */}
       <header className="w-full border-b border-[#E6E0D8]/60">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2.5 group">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <span className="w-7 h-7 rounded-lg bg-ink-900 text-white flex items-center justify-center group-hover:bg-crimson-600 transition-colors">
               <Droplet className="w-3.5 h-3.5 fill-current" />
             </span>
@@ -73,14 +70,15 @@ function AppShell() {
             </span>
           </Link>
 
-          <nav className="order-3 lg:order-2 w-full lg:w-auto flex flex-wrap items-center gap-1.5">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1.5">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `px-3 sm:px-3.5 py-1.5 rounded-md text-[11px] font-medium uppercase tracking-[0.12em] transition-all ${
+                  `px-3.5 py-1.5 rounded-md text-[11px] font-medium uppercase tracking-[0.12em] transition-all ${
                     isActive
                       ? "bg-[#E2DDD6] text-ink-900"
                       : "bg-[#EAE5DF]/70 text-ink-500 hover:text-ink-900 hover:bg-[#E5E0D9]"
@@ -92,7 +90,8 @@ function AppShell() {
             ))}
           </nav>
 
-          <div className="order-2 lg:order-3 flex items-center gap-2.5">
+          {/* Right Controls + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {bankName && (
               <span className="hidden md:inline-block text-xs font-mono text-ink-500 mr-1 max-w-[190px] truncate">
                 {bankName}
@@ -102,12 +101,52 @@ function AppShell() {
             <Link
               to="/login"
               onClick={bankName ? logout : undefined}
-              className="px-4 py-1.5 rounded-lg bg-white hover:bg-[#FAF8F5] shadow-sm text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-900 transition-colors"
+              className="px-3 sm:px-4 py-1.5 rounded-lg bg-white hover:bg-[#FAF8F5] shadow-sm text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-900 transition-colors whitespace-nowrap"
             >
               {bankName ? "Switch Bank" : "Sign In"}
             </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden p-2 rounded-lg bg-white/80 hover:bg-white border border-[#E2DBD2] text-ink-900 transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Collapsible Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#E6E0D8]/60 px-4 sm:px-6 py-3 space-y-2 bg-[#F5F2EE]/80">
+            {bankName && (
+              <div className="md:hidden text-xs font-mono text-ink-500 pb-1 border-b border-[#E6E0D8]/60 truncate">
+                Active: {bankName}
+              </div>
+            )}
+            <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `px-3.5 py-2.5 rounded-lg text-[11px] font-medium uppercase tracking-[0.12em] transition-all ${
+                      isActive
+                        ? "bg-[#E2DDD6] text-ink-900"
+                        : "bg-white/70 text-ink-500 hover:text-ink-900 hover:bg-white"
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+        )}
       </header>
 
       <main
