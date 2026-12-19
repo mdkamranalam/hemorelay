@@ -2,6 +2,16 @@
 
 **Inter-Blood-Bank Inventory Matching, Expiry-First Rescue & Atomic Transfer Platform on AWS**
 
+* **Live App (AWS Amplify):** https://hemorelay.amplify.app/
+* **API Health Check (`ap-south-1`):** https://arqdv1847h.execute-api.ap-south-1.amazonaws.com/v1/health
+* **Testing & Verification Guide:** [docs/testing.md](docs/testing.md) · **Build Roadmap:** [docs/roadmap.md](docs/roadmap.md)
+
+| Demo Blood Bank | Cognito Email | Password |
+| --- | --- | --- |
+| Sassoon General Hospital Pune (`MH-SBTC-102`) | `sassoon@hemorelay.in` | `HemoRelay@2026` |
+| Jankalyan Blood Centre Pune (`MH-SBTC-101`) | `jankalyan@hemorelay.in` | `HemoRelay@2026` |
+| KEM Hospital Blood Bank Mumbai (`MH-SBTC-104`) | `kem@hemorelay.in` | `HemoRelay@2026` |
+
 ---
 
 ## 1. Executive Summary & Problem Statement
@@ -447,6 +457,10 @@ hemorelay/
 │   ├── test_compatibility.py
 │   ├── test_scoring.py
 │   └── test_cold_chain.py
+├── docs/
+│   ├── roadmap.md                                # 6-phase build & demo execution roadmap
+│   └── testing.md                                # Unit, 50-way concurrency, and 26 UI test cases
+├── amplify.yml                                   # AWS Amplify build configuration
 └── README.md
 
 ```
@@ -483,8 +497,8 @@ pytest tests/ -v
 # 5. Load real MoHFW blood-bank directory & provision demo Cognito accounts
 python scripts/load_directory.py
 
-# 6. Run live 50-way concurrent claim stress test
-python scripts/concurrency_stress_test.py --api-url "$VITE_API_BASE_URL" --unit-id "<target-unit-id>"
+# 6. Run live 50-way concurrent claim stress test (see docs/testing.md for Cognito token setup)
+python3 scripts/concurrency_stress_test.py --api-url "$VITE_API_BASE_URL" --token "$TOKEN" --unit-id "<target-unit-id>" --version 1
 
 ```
 
