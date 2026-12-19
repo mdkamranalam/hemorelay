@@ -57,10 +57,11 @@ function AppShell() {
   }, [location.pathname]);
 
   return (
-    <div className="hemo-canvas min-h-screen w-full flex flex-col">
-      {/* Full-Width Responsive Top Bar */}
+    <div className="min-h-screen p-3 sm:p-6 md:p-10 flex flex-col">
+      <div className="hemo-canvas flex-1 w-full rounded-[24px] border border-white/75 shadow-soft flex flex-col overflow-hidden">
+        {/* Minimalist Responsive Top Bar */}
       <header className="w-full border-b border-[#E6E0D8]/60">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 lg:px-9 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <span className="w-7 h-7 rounded-lg bg-ink-900 text-white flex items-center justify-center group-hover:bg-crimson-600 transition-colors">
               <Droplet className="w-3.5 h-3.5 fill-current" />
@@ -151,7 +152,7 @@ function AppShell() {
 
       <main
         key={location.pathname}
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 flex flex-col animate-phase-in"
+        className="flex-1 px-4 sm:px-6 lg:px-9 pb-6 pt-4 flex flex-col animate-phase-in"
       >
         <Routes>
           <Route path="/" element={<WelcomePage />} />
@@ -162,6 +163,7 @@ function AppShell() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      </div>
     </div>
   );
 }
