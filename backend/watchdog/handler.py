@@ -13,8 +13,10 @@ from api.services.db import (
     get_sns_client,
     get_table,
     gsi1_sk,
+    gsi2_sk,
     gsi3_pk,
     gsi3_sk,
+    transfer_pk,
     unit_pk,
 )
 
@@ -59,6 +61,21 @@ def run_watchdog_sweep(now_epoch: int | None = None) -> dict[str, Any]:
                 },
             )
             reclaimed_leases += 1
+            tr_id = item.get("transferId")
+            if tr_id:
+                tr = table.get_item(Key={"PK": transfer_pk(tr_id), "SK": "METADATA"}).get("Item")
+                if tr and tr.get("status") == "RESERVED":
+                    table.update_item(
+                        Key={"PK": transfer_pk(tr_id), "SK": "METADATA"},
+                        ConditionExpression="#status = :reserved",
+                        UpdateExpression="SET #status = :expired, GSI2SK = :gsi2sk",
+                        ExpressionAttributeNames={"#status": "status"},
+                        ExpressionAttributeValues={
+                            ":reserved": "RESERVED",
+                            ":expired": "EXPIRED",
+                            ":gsi2sk": gsi2_sk("TRANSFER", "EXPIRED", tr.get("createdAt", now)),
+                        },
+                    )
 
     # 2. Mark expired AVAILABLE units as EXPIRED
     expired_resp = table.query(

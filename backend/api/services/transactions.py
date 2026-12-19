@@ -307,6 +307,8 @@ def cancel_transfer_atomic(transfer: dict[str, Any]) -> None:
         unit_item = table.get_item(Key={"PK": unit_pk(uid), "SK": "METADATA"}).get("Item")
         if not unit_item:
             continue
+        if unit_item.get("status") != "RESERVED" or unit_item.get("transferId") != transfer["transferId"]:
+            continue
         exp_epoch = int(unit_item["expiresAt"])
         transact_items.append(
             {

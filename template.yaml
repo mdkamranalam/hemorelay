@@ -199,6 +199,14 @@ Resources:
             Method: GET
             Auth:
               Authorizer: NONE
+        CorsPreflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HemoRelayHttpApi
+            Path: /{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
         ApiCatchAll:
           Type: HttpApi
           Properties:
