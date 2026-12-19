@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { BloodGroup, ComponentCode } from "../types";
 
 interface AppState {
@@ -13,14 +14,22 @@ interface AppState {
   logout: () => void;
 }
 
-export const useAppStore = create<AppState>((set) => ({
-  token: "",
-  bankId: "",
-  bankName: "",
-  selectedComponent: "RDP",
-  selectedBloodGroup: "B+",
-  setSession: (token, bankId, bankName) => set({ token, bankId, bankName }),
-  setSelectedComponent: (selectedComponent) => set({ selectedComponent }),
-  setSelectedBloodGroup: (selectedBloodGroup) => set({ selectedBloodGroup }),
-  logout: () => set({ token: "", bankId: "", bankName: "" }),
-}));
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      token: "",
+      bankId: "",
+      bankName: "",
+      selectedComponent: "RDP",
+      selectedBloodGroup: "B+",
+      setSession: (token, bankId, bankName) => set({ token, bankId, bankName }),
+      setSelectedComponent: (selectedComponent) => set({ selectedComponent }),
+      setSelectedBloodGroup: (selectedBloodGroup) => set({ selectedBloodGroup }),
+      logout: () => set({ token: "", bankId: "", bankName: "" }),
+    }),
+    {
+      name: "hemorelay-session",
+      storage: createJSONStorage(() => sessionStorage),
+    },
+  ),
+);
